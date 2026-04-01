@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Demo: Scam Dashboard + Transfer Details (Educational)</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #f0f2f5;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* Demo watermark / disclaimer */
+        .demo-badge {
+            background: #ff9800;
+            color: #000;
+            text-align: center;
+            padding: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            border-radius: 30px;
+            margin-bottom: 16px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        /* Main card */
+        .card {
+            max-width: 500px;
+            width: 100%;
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 20px 35px -10px rgba(0,0,0,0.15);
+            overflow: hidden;
+            transition: all 0.2s ease;
+        }
+
+        /* Content padding */
+        .content {
+            padding: 24px 20px 30px;
+        }
+
+        /* Identity section */
+        .identity {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 24px;
+            background: #f8f9fa;
+            padding: 12px 16px;
+            border-radius: 60px;
+        }
+        .verified-badge {
+            background: #2e7d32;
+            color: white;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 4px 12px;
+            border-radius: 50px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .verified-badge::before {
+            content: "✓";
+            font-weight: bold;
+            font-size: 14px;
+        }
+        .user-id {
+            font-size: 14px;
+            color: #1f2a3a;
+            font-weight: 500;
+            word-break: break-word;
+        }
+
+        /* Balance area */
+        .balance-section {
+            text-align: center;
+            margin: 24px 0 16px;
+        }
+        .balance-label {
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #5f6b7a;
+            font-weight: 500;
+        }
+        .balance-amount {
+            font-size: 42px;
+            font-weight: 800;
+            color: #1e2a3a;
+            margin-top: 8px;
+            letter-spacing: -0.5px;
+            word-break: break-word;
+        }
+        .upcoming {
+            background: #fef7e0;
+            border-radius: 60px;
+            padding: 8px 16px;
+            display: inline-block;
+            margin-top: 12px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #b85c00;
+        }
+
+        /* Action buttons */
+        .action-buttons {
+            display: flex;
+            gap: 16px;
+            margin: 28px 0 24px;
+        }
+        .btn {
+            flex: 1;
+            background: #0066cc;
+            color: white;
+            border: none;
+            padding: 14px 0;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.2s;
+            text-align: center;
+        }
+        .btn-exchange {
+            background: #2c5f2d;
+        }
+        .btn:hover {
+            opacity: 0.85;
+            transform: scale(0.98);
+        }
+
+        /* Limit row */
+        .limit-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            background: #f2f4f8;
+            padding: 12px 16px;
+            border-radius: 60px;
+            margin-bottom: 28px;
+            font-size: 14px;
+        }
+        .limit-text {
+            font-weight: 500;
+            color: #2c3e4e;
+        }
+        .limit-number {
+            font-weight: 700;
+            color: #1f2a3a;
+        }
+        .limit-link {
+            color: #0066cc;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        /* Transactions */
+        .transactions-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 12px;
+            font-weight: 600;
+            color: #2c3e4e;
+        }
+        .month {
+            font-size: 14px;
+            font-weight: normal;
+            color: #7f8c8d;
+        }
+        .transaction-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 14px 0;
+            border-bottom: 1px solid #edf2f7;
+        }
+        .transaction-type {
+            font-weight: 500;
+        }
+        .transaction-amount {
+            font-weight: 700;
+        }
+        .in-amount {
+            color: #2e7d32;
+        }
+        .out-amount {
+            color: #c62828;
+        }
+        .transaction-note {
+            font-size: 12px;
+            color: #7f8c8d;
+            margin-top: 4px;
+        }
+
+        /* Live footer & disclaimer */
+        .live-footer {
+            margin-top: 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid #eef2f6;
+            padding-top: 20px;
+            font-size: 13px;
+        }
+        .live-indicator {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 600;
+            color: #e67e22;
+        }
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            background-color: #e74c3c;
+            border-radius: 50%;
+            display: inline-block;
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0% { opacity: 0.4; transform: scale(0.8);}
+            100% { opacity: 1; transform: scale(1.2);}
+        }
+        .sheikh {
+            color: #4b6e8a;
+            font-style: italic;
+            cursor: pointer;
+        }
+
+        /* Educational note */
+        .edu-note {
+            background: #e3f2fd;
+            border-left: 5px solid #1976d2;
+            padding: 14px;
+            font-size: 12px;
+            border-radius: 16px;
+            margin-top: 20px;
+            color: #0b3b5f;
+        }
+
+        hr {
+            margin: 20px 0;
+            border: none;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        /* Modal styles (transfer details) */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            visibility: hidden;
+            opacity: 0;
+            transition: visibility 0.2s, opacity 0.2s;
+        }
+        .modal-overlay.active {
+            visibility: visible;
+            opacity: 1;
+        }
+        .modal-card {
+            background: white;
+            width: 90%;
+            max-width: 450px;
+            border-radius: 32px;
+            overflow-y: auto;
+            max-height: 90vh;
+            box-shadow: 0 25px 40px rgba(0,0,0,0.3);
+        }
+        .modal-content {
+            padding: 24px 20px 30px;
+        }
+        .modal-header {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            font-size: 15px;
+            line-height: 1.4;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 12px;
+        }
+        .detail-label {
+            font-weight: 500;
+            color: #5f6b7a;
+        }
+        .detail-value {
+            font-weight: 600;
+            color: #1e2a3a;
+            text-align: right;
+            word-break: break-word;
+        }
+        .status-badge {
+            background: #2e7d32;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 60px;
+            font-size: 13px;
+            display: inline-block;
+        }
+        .modal-buttons {
+            display: flex;
+            gap: 16px;
+            margin-top: 28px;
+            margin-bottom: 20px;
+        }
+        .modal-btn {
+            flex: 1;
+            background: #f0f2f5;
+            border: none;
+            padding: 12px;
+            border-radius: 60px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .modal-btn-primary {
+            background: #0066cc;
+            color: white;
+        }
+        .live-host-area {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #eef2f6;
+            text-align: center;
+            font-size: 14px;
+        }
+        .tap-watch {
+            background: #ffebcc;
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 60px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            cursor: pointer;
+        }
+        @media (max-width: 480px) {
+            .content {
+                padding: 20px 16px;
+            }
+            .balance-amount {
+                font-size: 32px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div style="width: 100%;">
+    <div class="demo-badge">
+        ⚠️ DEMO MODE – EDUCATIONAL AWARENESS ONLY ⚠️
+    </div>
+
+    <div class="card">
+        <div class="content">
+            <!-- Identity verified row -->
+            <div class="identity">
+                <span class="verified-badge">Identity verified</span>
+                <span class="user-id">mksingh794 • our identity is verified. You can continue with transactions.</span>
+            </div>
+
+            <!-- Balance area -->
+            <div class="balance-section">
+                <div class="balance-label">Available rewards</div>
+                <div class="balance-amount">USD 31,399,000.00</div>
+                <div class="upcoming">🎯 Upcoming rewards: USD 52,800.00</div>
+            </div>
+
+            <!-- Action buttons -->
+            <div class="action-buttons">
+                <button class="btn" id="transferBtn">Transfer</button>
+                <button class="btn btn-exchange" id="exchangeBtn">Exchange</button>
+            </div>
+
+            <!-- Daily limit + link -->
+            <div class="limit-row">
+                <span class="limit-text">Daily transfer limit (Remain/Total)</span>
+                <span class="limit-number">588,000 / 10,000,000</span>
+                <a href="#" class="limit-link" id="limitLink">Transfer Limit</a>
+            </div>
+
+            <!-- Transactions section -->
+            <div class="transactions-header">
+                <span>Transactions</span>
+                <span class="month">April 2026</span>
+            </div>
+
+            <div class="transaction-item">
+                <div>
+                    <span class="transaction-type">In</span>
+                </div>
+                <div class="transaction-amount in-amount">USD 31,399,000.00</div>
+            </div>
+
+            <div class="transaction-item">
+                <div>
+                    <span class="transaction-type">Out</span>
+                    <div class="transaction-note">Host fee (simulated)</div>
+                </div>
+                <div class="transaction-amount out-amount">USD 25,000.00</div>
+            </div>
+
+            <!-- Live + sheikh reference -->
+            <div class="live-footer">
+                <div class="live-indicator">
+                    <span class="live-dot"></span> LIVE now
+                </div>
+                <div class="sheikh" id="sheikhText">Sheikh king of Dubai</div>
+            </div>
+
+            <!-- Educational explanation -->
+            <div class="edu-note">
+                🔍 <strong>Educational demo</strong> — This interface mimics common scam patterns: inflated balances, fake verification, and name-dropping of public figures.
+                Buttons, limits, and transactions are non-functional. No real money or data is involved.
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Transfer Details (inspired by IMG_0622.png) -->
+<div id="transferModal" class="modal-overlay">
+    <div class="modal-card">
+        <div class="modal-content">
+            <div class="modal-header">Transfer details</div>
+
+            <div class="detail-row">
+                <span class="detail-label">LIVE rewards transfer to TikTok</span>
+                <span class="detail-value">mksingh794</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Amount</span>
+                <span class="detail-value">USD 25,000.00</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Status</span>
+                <span class="detail-value"><span class="status-badge">Withdrawal complete</span></span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Payment method</span>
+                <span class="detail-value">TikTok(@lilymacedo11)</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Service fee</span>
+                <span class="detail-value">30.00 USD</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Amount you receive</span>
+                <span class="detail-value">24,970.00 USD</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Date and time</span>
+                <span class="detail-value">04/01/2026, 12:16:39 AM</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Request ID</span>
+                <span class="detail-value">1774981899593</span>
+            </div>
+
+            <div class="modal-buttons">
+                <button class="modal-btn" id="shareBtn">Share</button>
+                <button class="modal-btn modal-btn-primary" id="backToRewardBtn">Back to reward</button>
+            </div>
+
+            <div class="live-host-area">
+                <div class="tap-watch" id="tapWatchLive">📱 Tap to watch LIVE</div>
+                <div style="font-size: 12px; color: #e67e22; margin-top: 8px;">Host</div>
+                <div class="live-indicator" style="justify-content: center; margin-top: 12px;">
+                    <span class="live-dot"></span> LIVE now
+                </div>
+                <div class="sheikh" style="margin-top: 8px; cursor: pointer;" id="modalSheikh">Sheikh king of Dubai</div>
+            </div>
+
+            <div class="edu-note" style="margin-top: 20px;">
+                🔍 <strong>Demo alert:</strong> This transfer confirmation is simulated. In real scams, such details are fabricated to trick victims into believing funds were sent. No actual transaction occurred.
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Elements
+    const transferBtn = document.getElementById('transferBtn');
+    const exchangeBtn = document.getElementById('exchangeBtn');
+    const limitLink = document.getElementById('limitLink');
+    const sheikhText = document.getElementById('sheikhText');
+    const modal = document.getElementById('transferModal');
+    const shareBtn = document.getElementById('shareBtn');
+    const backToRewardBtn = document.getElementById('backToRewardBtn');
+    const tapWatchLive = document.getElementById('tapWatchLive');
+    const modalSheikh = document.getElementById('modalSheikh');
+
+    // Open modal on Transfer click (simulate sending money)
+    transferBtn.addEventListener('click', () => {
+        modal.classList.add('active');
+        // Optional: show a quick alert explaining this is a demo transfer
+        // but we rely on modal's own disclaimer
+    });
+
+    // Close modal via Back to reward
+    backToRewardBtn.addEventListener('click', () => {
+        modal.classList.remove('active');
+    });
+
+    // Share button - demo alert
+    shareBtn.addEventListener('click', () => {
+        alert('📢 DEMO: Share feature is simulated. In scam apps, sharing is used to spread fake earnings.');
+    });
+
+    // Tap to watch LIVE - demo alert
+    tapWatchLive.addEventListener('click', () => {
+        alert('📺 DEMO: This would lead to a live stream. Scammers often use this to build false credibility.');
+    });
+
+    // Click on Sheikh text in modal or main screen shows educational warning
+    const showSheikhWarning = () => {
+        alert('⚠️ Scammers often use names of well-known figures (like "Sheikh of Dubai") to appear legitimate. This is a red flag.');
+    };
+    sheikhText.addEventListener('click', showSheikhWarning);
+    if (modalSheikh) modalSheikh.addEventListener('click', showSheikhWarning);
+
+    // Exchange button alert
+    exchangeBtn.addEventListener('click', () => {
+        alert('🔔 DEMO MODE: Exchange is simulated. In real scams, this would lead to payment requests.');
+    });
+
+    // Transfer Limit link alert
+    limitLink.addEventListener('click', (e) => {
+        e.preventDefault();
+        alert('📊 DEMO: Daily transfer limits are often fabricated to build false trust. No real limit exists.');
+    });
+
+    // Close modal if clicking on overlay background
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) {
+            modal.classList.remove('active');
+        }
+    });
+</script>
+</body>
+</html>
